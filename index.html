@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GLICONEXT</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {margin:0;font-family:'Arial',sans-serif;background:#ff3b3b;}
+/* LOGIN */
+.login-screen {position:fixed;width:100%;height:100%;background:#ff3b3b;display:flex;justify-content:center;align-items:center;padding:10px;box-sizing:border-box;}
+.login-box {width:100%;max-width:360px;background:white;padding:25px;border-radius:20px;text-align:center;box-shadow:0 4px 15px rgba(0,0,0,0.25);display:flex;flex-direction:column;align-items:center;gap:10px;}
+.login-box input {width:100%;padding:12px;margin:5px 0;border-radius:12px;border:1px solid #ccc;font-size:14px;box-sizing:border-box;}
+.login-box button {width:100%;padding:12px;margin-top:10px;border-radius:12px;border:none;background:#ff3b3b;color:white;font-weight:bold;font-size:16px;cursor:pointer;transition:0.3s;}
+.login-box button:hover {background:#e03232;}
+.login-box h2 {font-family:'Poppins',sans-serif;font-size:26px;margin-bottom:5px;color:#ff3b3b;}
+.login-box p {font-size:14px;color:#333;cursor:pointer;}
+
+/* APP */
+.app {width:100%;max-width:360px;background:white;min-height:100vh;border-radius:20px;padding:15px;padding-bottom:90px;margin:0 auto;box-shadow:0 0 15px rgba(0,0,0,0.15);}
+.app-logo {font-family:'Poppins',sans-serif;font-size:24px;color:#ff3b3b;text-align:center;margin-bottom:15px;}
+.grid {display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px;}
+.card {background:#f5f5f5;padding:15px;border-radius:15px;text-align:center;cursor:pointer;transition:0.3s;}
+.card:hover {transform:translateY(-3px);box-shadow:0 4px 8px rgba(0,0,0,0.15);}
+.card .icon {font-size:28px;color:#ff3b3b;}
+.card .title {font-size:14px;margin-top:5px;font-weight:bold;}
+.page {display:none;}
+.active {display:block;}
+.item {background:#f5f5f5;padding:10px;border-radius:12px;margin-top:8px;font-size:14px;display:flex;justify-content:space-between;align-items:center;}
+.item button {background:#ff3b3b;color:white;border:none;border-radius:10px;padding:3px 6px;cursor:pointer;margin-left:5px;}
+.plan {border:2px solid #ff3b3b;border-radius:15px;padding:15px;margin-top:10px;font-size:14px;}
+#chatBox {max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+.user-msg {background:#ff3b3b;color:#fff;align-self:flex-end;padding:10px 14px;border-radius:15px 15px 0 15px;max-width:70%;}
+.bot-msg {background:#f0f0f0;color:#000;align-self:flex-start;padding:10px 14px;border-radius:15px 15px 15px 0;max-width:70%;}
+.card-medico {background:#f5f5f5;padding:15px;border-radius:15px;margin-top:10px;cursor:pointer;transition:0.3s;display:flex;justify-content:space-between;align-items:center;}
+.card-medico:hover {background:#ffe5e5;}
+.bottom-menu {position:fixed;bottom:0;width:100%;max-width:360px;background:white;display:flex;justify-content:space-around;padding:8px 0;border-top:1px solid #ddd;}
+.bottom-menu div {text-align:center;font-size:12px;cursor:pointer;}
+.bottom-menu div div {font-size:20px;}
+input[type=date], input[type=time] {padding:10px;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="login-screen">
+    <div id="loginBox" class="login-box">
+        <h2><i class="fas fa-heartbeat"></i> GLICONEXT</h2>
+        <p>Tecnologia que cuida de você</p>
+        <input id="loginNome" placeholder="Nome completo">
+        <input id="loginCpf" placeholder="CPF">
+        <button onclick="fazerLogin()">Entrar</button>
+        <p onclick="mostrarCadastro()">Criar conta</p>
+    </div>
+    <div id="cadastroBox" class="login-box" style="display:none;">
+        <h2><i class="fas fa-user-plus"></i> Criar Conta</h2>
+        <input id="cadNome" placeholder="Nome completo">
+        <input id="cadData" type="date">
+        <input id="cadCpf" placeholder="CPF">
+        <input id="cadTel" placeholder="Telefone">
+        <input id="cadCep" placeholder="CEP">
+        <button onclick="cadastrar()">Cadastrar</button>
+        <p onclick="voltarLogin()">Já tenho conta</p>
+    </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="app" style="display:none;">
+    <div class="app-logo"><i class="fas fa-heartbeat"></i> GLICONEXT</div>
+    <button style="float:right;background:#ff3b3b;color:white;border:none;border-radius:10px;padding:5px 10px;margin-bottom:10px;" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+
+    <!-- HOME -->
+    <div id="home" class="page active">
+        <h3>O que deseja consultar?</h3>
+        <div class="grid">
+            <div class="card" onclick="openPage('glicemia')"><div class="icon"><i class="fas fa-syringe"></i></div><div class="title">Glicemia</div></div>
+            <div class="card" onclick="openPage('remedio')"><div class="icon"><i class="fas fa-pills"></i></div><div class="title">Medicamentos</div></div>
+            <div class="card" onclick="openPage('chat')"><div class="icon"><i class="fas fa-comment-dots"></i></div><div class="title">Suporte 24H</div></div>
+            <div class="card" onclick="openPage('medico')"><div class="icon"><i class="fas fa-user-md"></i></div><div class="title">Médicos</div></div>
+            <div class="card" onclick="openPage('agenda')"><div class="icon"><i class="fas fa-calendar-alt"></i></div><div class="title">Calendário</div></div>
+            <div class="card" onclick="openPage('grafico')"><div class="icon"><i class="fas fa-chart-line"></i></div><div class="title">Relatório</div></div>
+            <div class="card" onclick="openPage('dicas')"><div class="icon"><i class="fas fa-book"></i></div><div class="title">Dicas</div></div>
+            <div class="card" onclick="openPage('planos')"><div class="icon"><i class="fas fa-briefcase"></i></div><div class="title">Planos</div></div>
+        </div>
+    </div>
+
+    <!-- GLICEMIA INTERATIVA -->
+    <div id="glicemia" class="page">
+        <h3>Glicemia</h3>
+        <input id="g" placeholder="Valor da glicemia">
+        <button onclick="addG()">Adicionar</button>
+        <div id="listaG"></div>
+        <button onclick="voltar()">Voltar</button>
+    </div>
+
+    <!-- REMÉDIOS INTERATIVOS -->
+    <div id="remedio" class="page">
+        <h3>Medicamentos</h3>
+        <input id="rNome" placeholder="Nome do remédio">
+        <input id="rHora" type="time">
+        <button onclick="addR()">Adicionar</button>
+        <div id="listaR"></div>
+        <button onclick="voltar()">Voltar</button>
+    </div>
+
+    <!-- CHAT MODERNO -->
+    <div id="chat" class="page">
+        <h3>Chat 24h</h3>
+        <div id="chatBox"></div>
+        <input id="msg" placeholder="Digite sua mensagem" onkeypress="if(event.key==='Enter'){send();}">
+        <button onclick="send()">Enviar</button>
+        <button onclick="voltar()">Voltar</button>
+    </div>
+
+    <!-- MÉDICOS INTERATIVOS -->
+    <div id="medico" class="page">
+        <h3>Médicos Disponíveis</h3>
+        <div class="card-medico" onclick="toggleMedico('Endocrinologista',3)">
+            <span>Endocrinologista</span> <span id="disp-Endocrinologista">Clique</span>
+        </div>
+        <div class="card-medico" onclick="toggleMedico('Clínico Geral',5)">
+            <span>Clínico Geral</span> <span id="disp-Clínico Geral">Clique</span>
+        </div>
+        <button onclick="voltar()">Voltar</button>
+    </div>
+
+    <!-- RELATÓRIO -->
+    <div id="grafico" class="page">
+        <h3>Relatório de Glicemia</h3>
+        <div style="display:flex;gap:10px;margin-bottom:10px;">
+            <button onclick="atualizarGrafico('diario')">Diário</button>
+            <button onclick="atualizarGrafico('semanal')">Semanal</button>
+            <button onclick="atualizarGrafico('mensal')">Mensal</button>
+        </div>
+        <canvas id="chart"></canvas>
+        <button onclick="voltar()">Voltar</button>
+    </div>
+
+    <!-- AGENDA / CALENDÁRIO -->
+  <div id="agenda" class="page">
+    <h3>Calendário</h3>
+    <input id="dataAgenda" type="date">
+    <input id="horaAgenda" type="time">
+    <input id="nomeEvento" placeholder="Nome do compromisso">
+    <button onclick="addEvento()">Adicionar</button>
+    <div id="listaAgenda"></div>
+    <button onclick="voltar()">Voltar</button>
+  </div>
+  
+    <!-- DICAS -->
+    <div id="dicas" class="page">
+        <h3>Dicas sobre Diabetes</h3>
+        <div class="item">Prefira alimentos naturais e evite açúcar em excesso.</div>
+        <div class="item">Meça a glicose regularmente.</div>
+        <div class="item">Tome remédios no horário correto.</div>
+        <div class="item">Cuide da mente e pratique atividades físicas.</div>
+        <div class="item">Beba água suficiente diariamente.</div>
+        <div class="item">Durma bem, pois a glicemia também é afetada pelo sono.</div>
+        <button onclick="voltar()">Voltar</button>
+    </div>
+
+    <!-- PLANOS -->
+    <div id="planos" class="page">
+        <h3>Planos</h3>
+        <div class="plan"><b>Básico - Grátis</b><br>✔ Registro de Glicemia<br>✔ Lembretes<br>✔ Acesso Limitado à Comunidade<br>✔ Dicas simples sobre Diabetes</div>
+        <div class="plan"><b>Plus - R$9,90/mês</b><br>✔ Gráficos e Relatórios<br>✔ Alertas inteligentes<br>✔ Médicos limitados</div>
+        <div class="plan"><b>Família - R$19,90/mês</b><br>✔ Tudo do Plus<br>✔ Vários Perfis<br>✔ Monitoramento de familiares<br>✔ Alertas responsáveis<br>✔ Prioridade</div>
+        <button onclick="voltar()">Voltar</button>
+    </div>
+
+    <!-- MENU -->
+    <div class="bottom-menu">
+        <div onclick="goHome()"><div>🏠</div><small>Início</small></div>
+        <div onclick="openPage('glicemia')"><div>💉</div><small>Glicemia</small></div>
+        <div onclick="openPage('agenda')"><div>📅</div><small>Consulta</small></div>
+        <div onclick="openPage('grafico')"><div>📊</div><small>Relatório</small></div>
+        <div onclick="openPage('planos')"><div>💼</div><small>Planos</small></div>
+    </div>
+</div>
+
+<script>
+// LOGIN
+function mostrarCadastro(){ loginBox.style.display="none"; cadastroBox.style.display="flex"; }
+function voltarLogin(){ cadastroBox.style.display="none"; loginBox.style.display="flex"; }
+function cadastrar(){ 
+    let u={nome:cadNome.value,data:cadData.value,cpf:cadCpf.value,tel:cadTel.value,cep:cadCep.value}; 
+    if(!u.nome||!u.cpf){alert("Preencha os campos obrigatórios"); return;} 
+    localStorage.setItem("usuario",JSON.stringify(u)); 
+    alert("Conta criada com sucesso!"); voltarLogin(); 
+}
+function fazerLogin(){ 
+    let u=JSON.parse(localStorage.getItem("usuario")); 
+    if(!u){alert("Nenhuma conta encontrada");return;} 
+    if(loginNome.value!==u.nome||loginCpf.value!==u.cpf){alert("Dados incorretos");return;} 
+    localStorage.setItem("logado","true"); entrar(); 
+}
+function entrar(){ document.getElementById("loginScreen").style.display="none"; document.getElementById("app").style.display="block"; document.getElementById("home").classList.add("active"); }
+function logout(){ localStorage.removeItem("logado"); location.reload(); }
+
+// AUTOLOAD
+window.onload=()=>{ if(localStorage.getItem("logado")==="true") entrar(); renderG(); renderR(); atualizarGrafico(); }
+
+// NAVEGAÇÃO
+function openPage(id){ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active")); document.getElementById(id).classList.add("active"); }
+function voltar(){ openPage('home'); }
+function goHome(){ voltar(); }
+
+// GLICEMIA
+function addG(){
+    let v=document.getElementById("g").value; if(!v) return alert("Digite um valor");
+    let lista=JSON.parse(localStorage.getItem("glicemia"))||[]; lista.push(v); localStorage.setItem("glicemia",JSON.stringify(lista)); renderG(); atualizarGrafico();
+}
+function renderG(){ let lista=JSON.parse(localStorage.getItem("glicemia"))||[]; document.getElementById("listaG").innerHTML=lista.map((v,i)=>`<div class="item">Dia ${i+1}: ${v} mg/dL <button onclick="deleteG(${i})">❌</button></div>`).join(""); }
+function deleteG(i){ let lista=JSON.parse(localStorage.getItem("glicemia"))||[]; lista.splice(i,1); localStorage.setItem("glicemia",JSON.stringify(lista)); renderG(); atualizarGrafico(); }
+
+// REMÉDIOS
+function addR(){ let n=rNome.value; let h=rHora.value; if(!n||!h)return alert("Preencha tudo"); let lista=JSON.parse(localStorage.getItem("remedios"))||[]; lista.push({nome:n,hora:h}); localStorage.setItem("remedios",JSON.stringify(lista)); renderR();}
+function renderR(){ let lista=JSON.parse(localStorage.getItem("remedios"))||[]; document.getElementById("listaR").innerHTML=lista.map((r,i)=>`<div class="item">${r.nome} - ${r.hora} <button onclick="deleteR(${i})">❌</button></div>`).join(""); }
+function deleteR(i){ let lista=JSON.parse(localStorage.getItem("remedios"))||[]; lista.splice(i,1); localStorage.setItem("remedios",JSON.stringify(lista)); renderR(); }
+
+// CHAT
+function send(){ let msg=document.getElementById("msg").value; if(!msg) return; let box=document.getElementById("chatBox"); box.innerHTML+=`<div class="user-msg">${msg}</div>`; document.getElementById("msg").value=""; box.scrollTop=box.scrollHeight; setTimeout(()=>{box.innerHTML+=`<div class="bot-msg">Olá! Recebi sua mensagem: "${msg}".</div>`; box.scrollTop=box.scrollHeight;},500); }
+
+// MÉDICOS
+function toggleMedico(espec,qnt){ document.getElementById("disp-"+espec).innerText=qnt+" disponíveis"; }
+
+// RELATÓRIO
+let chart;
+function atualizarGrafico(periodo='diario'){
+    let dados=JSON.parse(localStorage.getItem("glicemia"))||[];
+    let labels=[],data=[];
+    if(periodo==='diario'){ labels=dados.map((_,i)=>"Dia "+(i+1)); data=dados; }
+    else if(periodo==='semanal'){ for(let i=0;i<Math.ceil(dados.length/7);i++){ labels.push("Semana "+(i+1)); data.push(dados.slice(i*7,(i+1)*7).reduce((a,b)=>a+Number(b),0)/Math.min(7,dados.slice(i*7,(i+1)*7).length)); } }
+    else if(periodo==='mensal'){ for(let i=0;i<Math.ceil(dados.length/30);i++){ labels.push("Mês "+(i+1)); data.push(dados.slice(i*30,(i+1)*30).reduce((a,b)=>a+Number(b),0)/Math.min(30,dados.slice(i*30,(i+1)*30).length)); } }
+    if(chart) chart.destroy();
+    let ctx=document.getElementById("chart").getContext("2d");
+    chart=new Chart(ctx,{type:'line',data:{labels:labels,datasets:[{label:"Glicemia mg/dL",data:data,fill:false,borderColor:'#ff3b3b',tension:0.3}]},options:{responsive:true,plugins:{legend:{display:true}}}});
+}
+</script>
+
+</body>
+</html>
